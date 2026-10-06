@@ -1,4 +1,4 @@
-import { Panel, PanelHeader, Header, Group, Div, Button, Text } from '@vkontakte/vkui';
+import { Panel, PanelHeader, Group, Div, Button, Text } from '@vkontakte/vkui';
 
 export const Welcome = ({ id, go }) => {
   return (
@@ -18,9 +18,7 @@ export const Welcome = ({ id, go }) => {
 
       <Group>
         <Div>
-          <Text>
-            Здравствуйте.
-          </Text>
+          <Text>Здравствуйте.</Text>
         </Div>
         <Div>
           <Text>
@@ -41,11 +39,14 @@ export const Welcome = ({ id, go }) => {
             Это займёт 20–30 минут. Ответы видите только вы и алгоритм.
           </Text>
         </Div>
-      </Group>
 
-      <Group>
         <Div>
-          <Button size="l" stretched onClick={() => go('test')}>
+          <Button
+            size="l"
+            stretched
+            mode="primary"
+            onClick={() => go('consent')}
+          >
             Начать знакомство с собой
           </Button>
         </Div>

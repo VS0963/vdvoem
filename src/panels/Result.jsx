@@ -149,10 +149,10 @@ export const Result = ({ id, go, answers }) => {
         </Div>
       </Group>
 
-    <Group>
+      <Group>
   <Div>
-    <Button size="l" stretched onClick={() => go('match')}>
-      Посмотреть совместимость с Анной
+    <Button size="l" stretched onClick={() => go('selection')}>
+      Перейти к подбору
     </Button>
   </Div>
   <Div>
@@ -160,9 +160,6 @@ export const Result = ({ id, go, answers }) => {
       Вернуться к тесту
     </Button>
   </Div>
-                <Div>
-            <SignupButton go={go} label="Записаться на разбор результатов" />
-          </Div>
 </Group>
     </Panel>
   );

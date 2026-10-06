@@ -1,42 +1,54 @@
+// src/panels/Match.jsx
+
+import React, { useState, useEffect } from 'react';
 import { Panel, PanelHeader, Group, Div, Text, Button, Header } from '@vkontakte/vkui';
+import bridge from '@vkontakte/vk-bridge';
 import { SignupButton } from '../components/SignupButton';
-// Демо-профиль для сравнения (потом заменим на реального пользователя)
+
+// Заглушка, если кандидат не передан
 const DEMO_PROFILE = {
-  name: 'Анна',
-  age: 35,
-  city: 'Москва',
+  name: 'Лиля',
+  age: 44,
+  city: 'Тольятти',
+  vk_id: 484931519,
   answers: {
     hobby_1: { answer: 'На природе (прогулки, походы, спорт)' },
-    value_1: { answer: 'Партнёрство душ' },
+    value_1: { answer: 'Партнерство душ' },
     value_2: { answer: 'Доверие' },
     value_3: { answer: 'Унижение' },
     goal_1: { answer: 'Да, хочу' },
     goal_5: { answer: 'Оба работают, быт пополам' },
-    goal_7: { answer: 8 },
-    emo_2: { answer: 4 },
-    emo_3: { answer: 3 },
+    goal_7: { answer: '8' },
+    emo_2: { answer: '4' },
+    emo_3: { answer: '3' },
     comm_1: { answer: 'Спокойно скажу, что мне неприятно' },
-    comm_5: { answer: 'Иду мириться первым(ой)' },
-    life_1: { answer: 'Оба поровну' },
-    life_4: { answer: 7 },
+    comm_5: { answer: 'Умею мириться первым(ой)' },
+    life_1: { answer: 'Да, поровну' },
+    life_4: { answer: '7' },
     sex_1: { answer: 'Способ почувствовать глубокую эмоциональную связь' },
     past_6: { answer: 'Нет' },
-    ready_3: { answer: 'Да, готов(а)' },
-  },
+    ready_3: { answer: 'Да, готов(а)' }
+  }
 };
 
-export const Match = ({ id, go, answers }) => {
-  const myAnswers = answers || {};
-  const partnerAnswers = DEMO_PROFILE.answers;
+export const Match = ({ id, go, candidate }) => {
+  const [hasPaid, setHasPaid] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // Используем переданного кандидата или заглушку
+  const currentCandidate = candidate || DEMO_PROFILE;
+  
+  // Ответы пользователя (пока пусто, но можно передать через проп)
+  const myAnswers = {};
+  const partnerAnswers = currentCandidate.answers;
 
   // Функция: получить ответ по id
   const get = (source, id) => source[id]?.answer;
 
   // ===== СРАВНЕНИЕ ПО БЛОКАМ =====
-
-  const matches = []; // 🟢
-  const discuss = []; // 🟡
-  const warnings = []; // 🔴
+  const matches = [];
+  const discuss = [];
+  const warnings = [];
 
   // --- Блок 1: Хобби ---
   const myHobby = get(myAnswers, 'hobby_1');
@@ -64,7 +76,7 @@ export const Match = ({ id, go, answers }) => {
   const partnerValue3 = get(partnerAnswers, 'value_3');
   if (myValue3 && partnerValue3) {
     if (myValue3 === partnerValue3) {
-      matches.push(`Оба не приемлете: ${myValue3}.`);
+      matches.push(`Вы не приемлете: ${myValue3}.`);
     }
   }
 
@@ -95,8 +107,8 @@ export const Match = ({ id, go, answers }) => {
   }
 
   // --- Блок 4: Эмоции ---
-  const myEmo2 = Number(get(myAnswers, 'emo_2') || 0);
-  const partnerEmo2 = Number(get(partnerAnswers, 'emo_2') || 0);
+  const myEmo2 = Number(get(myAnswers, 'emo_2')) || 0;
+  const partnerEmo2 = Number(get(partnerAnswers, 'emo_2')) || 0;
   if (myEmo2 >= 7 && partnerEmo2 <= 3) {
     discuss.push('Вы более тревожны в привязанности, партнёр — более спокойный. Это может работать, но важно говорить о страхах.');
   } else if (myEmo2 <= 3 && partnerEmo2 >= 7) {
@@ -109,7 +121,7 @@ export const Match = ({ id, go, answers }) => {
   const myComm5 = get(myAnswers, 'comm_5');
   const partnerComm5 = get(partnerAnswers, 'comm_5');
   if (myComm5 && partnerComm5) {
-    if (myComm5 === 'Иду мириться первым(ой)' && partnerComm5 === 'Жду, пока партнёр сделает шаг') {
+    if (myComm5 === 'Умею мириться первым(ой)' && partnerComm5 === 'Жду, пока партнёр сделает шаг') {
       discuss.push('Вы делаете первый шаг, партнёр ждёт. Это может привести к дисбалансу.');
     } else if (myComm5 === partnerComm5) {
       matches.push('Схожий стиль примирения после ссоры.');
@@ -166,7 +178,7 @@ export const Match = ({ id, go, answers }) => {
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
-    color: '#fff',
+    color: '#fff'
   });
 
   const blockTitle = {
@@ -174,62 +186,111 @@ export const Match = ({ id, go, answers }) => {
     opacity: 0.85,
     marginBottom: 8,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 1
+  };
+
+  // Проверка подписки при загрузке
+  useEffect(() => {
+    const savedEnd = localStorage.getItem('subscription_end');
+    if (savedEnd) {
+      const endDate = parseInt(savedEnd);
+      if (Date.now() < endDate) {
+        setHasPaid(true);
+      }
+    }
+  }, []);
+
+  // Функция оплаты
+  const handlePay = async () => {
+    setLoading(true);
+    try {
+      const order = await bridge.send('VKWebAppShowSubscriptionBox', {
+        type: 'subscription',
+        item: 'monthly_access',
+        title: 'Доступ к контактам на месяц',
+        price: 990,
+        currency: 'RUB',
+        duration: 30
+      });
+
+      if (order.success) {
+        const endDate = Date.now() + 30 * 24 * 60 * 60 * 1000;
+        localStorage.setItem('subscription_end', endDate.toString());
+        setHasPaid(true);
+      }
+    } catch (e) {
+      console.error('Ошибка оплаты:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Открытие профиля ВК
+  const openVKProfile = async () => {
+    try {
+      await bridge.send('VKWebAppOpenProfile', {
+        user_id: currentCandidate.vk_id
+      });
+    } catch (e) {
+      window.open(`https://vk.com/id${currentCandidate.vk_id}`, '_blank');
+    }
   };
 
   return (
     <Panel id={id}>
       <PanelHeader>Совместимость</PanelHeader>
 
-            <Group>
+      {/* Карточка кандидата */}
+      <Group>
         <Div style={{ paddingTop: 16, paddingBottom: 8 }}>
-          {/* Аватар-заглушка + имя */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div
               style={{
                 width: 72,
                 height: 72,
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #9B59B6 0%, #2688EB 100%)',
+                background: 'linear-gradient(135deg, #4986CC 0%, #2688EB 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#fff',
                 fontSize: 28,
                 fontWeight: 600,
-                flexShrink: 0,
+                flexShrink: 0
               }}
             >
-              {DEMO_PROFILE.name.charAt(0)}
+              {currentCandidate.name.charAt(0)}
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 22, fontWeight: 600 }}>
-                {DEMO_PROFILE.name}, {DEMO_PROFILE.age}
+                {currentCandidate.name}, {currentCandidate.age}
               </div>
               <div style={{ fontSize: 14, color: '#818C99', marginTop: 4 }}>
-                📍 {DEMO_PROFILE.city}
+                📍 {currentCandidate.city}
               </div>
               <div style={{ fontSize: 14, color: '#4BB34B', marginTop: 4, fontWeight: 500 }}>
                 ● Онлайн недавно
               </div>
             </div>
           </div>
-
-          {/* Разделитель */}
-          <div style={{ height: 1, background: '#E5E7EB', margin: '16px 0' }} />
-
-          {/* Описание */}
-          <div style={{ fontSize: 14, color: '#818C99', textAlign: 'center' }}>
-            Мы сравнили ваши ответы. Вот что получилось.
-          </div>
         </Div>
       </Group>
 
+      {/* Разделитель */}
+      <div style={{ height: 1, background: '#E5E7EB', margin: '16px 0' }} />
+
+      {/* Описание */}
+      <Group>
+        <Div style={{ fontSize: 14, color: '#818C99', textAlign: 'center' }}>
+          Мы сравнили ваши ответы. Вот что получилось.
+        </Div>
+      </Group>
+
+      {/* Блок совпадений (зеленый) */}
       <Group>
         <Div>
-          {/* 🟢 СОВПАДЕНИЯ — ЗЕЛЁНЫЙ */}
           <div style={blockStyle('linear-gradient(135deg, #4BB34B 0%, #3A8A3A 100%)')}>
-            <div style={blockTitle}>🟢 Вы совпали ({matches.length})</div>
+            <div style={blockTitle}>● Вы совпали ({matches.length})</div>
             {matches.length === 0 ? (
               <div style={{ fontSize: 15 }}>Пока нет явных совпадений.</div>
             ) : (
@@ -240,10 +301,14 @@ export const Match = ({ id, go, answers }) => {
               ))
             )}
           </div>
+        </Div>
+      </Group>
 
-          {/* 🟡 ОБСУДИТЕ — ЖЁЛТЫЙ */}
+      {/* Блок обсуждения (желтый) */}
+      <Group>
+        <Div>
           <div style={blockStyle('linear-gradient(135deg, #FFC107 0%, #E5A800 100%)')}>
-            <div style={blockTitle}>🟡 Обсудите ({discuss.length})</div>
+            <div style={blockTitle}>● Обсудите ({discuss.length})</div>
             {discuss.length === 0 ? (
               <div style={{ fontSize: 15 }}>Нет тем для обсуждения — всё совпадает.</div>
             ) : (
@@ -254,36 +319,77 @@ export const Match = ({ id, go, answers }) => {
               ))
             )}
           </div>
+        </Div>
+      </Group>
 
-          {/* 🔴 ВНИМАНИЕ — КРАСНЫЙ */}
-          {warnings.length > 0 && (
+      {/* Блок предупреждений (красный) */}
+      {warnings.length > 0 && (
+        <Group>
+          <Div>
             <div style={blockStyle('linear-gradient(135deg, #E64646 0%, #B83636 100%)')}>
-              <div style={blockTitle}>🔴 Обратите внимание ({warnings.length})</div>
+              <div style={blockTitle}>● Обратите внимание ({warnings.length})</div>
               {warnings.map((w, i) => (
                 <div key={i} style={{ fontSize: 15, marginTop: i > 0 ? 8 : 0 }}>
                   • {w}
                 </div>
               ))}
             </div>
+          </Div>
+        </Group>
+      )}
+
+      {/* Блок оплаты / контактов */}
+      <Group>
+        <Div>
+          {!hasPaid ? (
+            <>
+              <Text style={{ marginBottom: 12, textAlign: 'center' }}>
+                Чтобы увидеть контакты и общаться с кандидатом, оформите подписку.
+              </Text>
+              <Button
+                size="l"
+                stretched
+                mode="primary"
+                onClick={handlePay}
+                loading={loading}
+              >
+                Показать контакты (990 ₽/мес)
+              </Button>
+            </>
+          ) : (
+            <>
+              <Text weight="1" style={{ marginBottom: 12, textAlign: 'center', color: '#4BB34B' }}>
+                ✅ Контакты открыты!
+              </Text>
+              <Button
+                size="l"
+                stretched
+                mode="primary"
+                onClick={openVKProfile}
+              >
+                Написать в ВК
+              </Button>
+            </>
           )}
         </Div>
       </Group>
 
-    <Group>
-  <Div>
-    <Button size="l" stretched onClick={() => go('result')}>
-      Вернуться к профилю
-    </Button>
-  </Div>
-  <Div>
-    <Button size="l" stretched mode="secondary" onClick={() => go('welcome')}>
-      На главную
-    </Button>
-  </Div>
-                <Div>
+      {/* Кнопки навигации */}
+      <Group>
+        <Div>
+          <Button
+            size="l"
+            stretched
+            mode="secondary"
+            onClick={() => go('selection')}
+          >
+            Вернуться к подбору
+          </Button>
+          <div style={{ marginTop: 12 }}>
             <SignupButton go={go} label="Обсудить совместимость с коучем" />
-          </Div>
-</Group>
+          </div>
+        </Div>
+      </Group>
     </Panel>
   );
 };

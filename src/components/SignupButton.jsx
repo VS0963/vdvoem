@@ -1,12 +1,5 @@
 import { Button, Div } from '@vkontakte/vkui';
 
-/**
- * Универсальная кнопка «Записаться на сессию».
- *
- * Использование:
- *   <SignupButton go={go} />                                    — если есть go
- *   <SignupButton onGo={() => navigator.push('application')} /> — если есть navigator
- */
 export const SignupButton = ({ go, onGo, label = 'Записаться на сессию' }) => {
   const handleClick = () => {
     if (onGo) {
