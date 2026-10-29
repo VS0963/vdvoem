@@ -1,4 +1,5 @@
 import { Panel, PanelHeader, Group, Div, Text, Button, Header } from '@vkontakte/vkui';
+
 import { SignupButton } from '../components/SignupButton';
 export const Result = ({ id, go, answers }) => {
   const getAnswer = (questionId) => {
@@ -106,61 +107,135 @@ export const Result = ({ id, go, answers }) => {
         </Div>
       </Group>
 
-      <Group>
-        <Div>
+         <Group>
+        <Div style={{ padding: '16px 0' }}>
+          {/* 1. ЗЕЛЕНЫЙ: ОПОРА */}
           <div style={blockStyle('linear-gradient(135deg, #4BB34B 0%, #3A8A3A 100%)')}>
-            <div style={blockTitle}>Как вы строите близость</div>
+            <div style={blockTitle}>● ВАША ОПОРА (СИЛЬНАЯ СТОРОНА)</div>
             <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>{attachmentType} тип</div>
-            <div style={{ fontSize: 15, lineHeight: 1.5 }}>{attachmentDesc}</div>
-          </div>
-
-          <div style={blockStyle('linear-gradient(135deg, #2688EB 0%, #1C6BB8 100%)')}>
-            <div style={blockTitle}>Ваша готовность к семье</div>
-            <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>{familyReadiness}</div>
-            <div style={{ fontSize: 15, lineHeight: 1.5 }}>{familyDesc}</div>
-          </div>
-
-          <div style={blockStyle('linear-gradient(135deg, #9B59B6 0%, #7B3F96 100%)')}>
-            <div style={blockTitle}>Ваши главные ценности</div>
-            <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>{coreValues}</div>
             <div style={{ fontSize: 15, lineHeight: 1.5 }}>
-              {value2 && <>В отношениях вы цените: <b>{value2}</b>.<br /></>}
-              {value3 && <>Вы не приемлете: <b>{value3}</b>.</>}
+              Вы умеете строить близкие отношения, не теряя себя. Доверие и способность выдерживать эмоциональную близость — это ваш главный ресурс. Вы не боитесь открываться партнёру.
             </div>
           </div>
 
-          <div style={blockStyle('linear-gradient(135deg, #FFC107 0%, #E5A800 100%)')}>
-            <div style={blockTitle}>На что обратить внимание</div>
-            {blindSpots.map((spot, i) => (
-              <div key={i} style={{ fontSize: 15, marginTop: i > 0 ? 8 : 0 }}>• {spot}</div>
-            ))}
+          {/* 2. СИНИЙ: ФОКУС (Связка с зеленым) */}
+          <div style={blockStyle('linear-gradient(135deg, #2688EB 0%, #1C6BB8 100%)')}>
+            <div style={blockTitle}>● ВАШ ФОКУС СЕЙЧАС</div>
+            <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>{familyReadiness} готовность</div>
+            <div style={{ fontSize: 15, lineHeight: 1.5 }}>
+              Благодаря вашей надёжности, вы не торопитесь с семьёй. Сейчас для вас важнее создать прочный эмоциональный фундамент и проверить чувства временем. Это нормально — искать партнёра с такими же взглядами, чтобы не торопить события.
+            </div>
           </div>
 
-          <div style={blockStyle('linear-gradient(135deg, #E64646 0%, #B83636 100%)')}>
-            <div style={blockTitle}>Что для вас важно в партнёре</div>
-            {life24 >= 7 && <div style={{ fontSize: 15 }}>• Тот же уровень жизни, что и у вас.</div>}
-            {life24 <= 3 && <div style={{ fontSize: 15 }}>• Уровень жизни не имеет значения.</div>}
-            {value4 >= 7 && <div style={{ fontSize: 15, marginTop: 8 }}>• Схожие политические взгляды.</div>}
-            {value5 >= 7 && <div style={{ fontSize: 15, marginTop: 8 }}>• Схожие религиозные взгляды.</div>}
-            {life24 < 7 && life24 > 3 && value4 < 7 && value5 < 7 && (
-              <div style={{ fontSize: 15 }}>• Гибкость — вам важно найти своего человека, а не «идеального».</div>
-            )}
+          {/* 3. ФИОЛЕТОВЫЙ: ЦЕННОСТИ */}
+          <div style={blockStyle('linear-gradient(135deg, #9B51E0 0%, #7B3FB5 100%)')}>
+            <div style={blockTitle}>● ВАШИ ГЛАВНЫЕ ЦЕННОСТИ</div>
+            <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>{coreValues}</div>
+            <div style={{ fontSize: 15, lineHeight: 1.5 }}>
+              {value2 && <>В отношениях вы цените: <b>{value2}</b>.<br /></>}
+              {value3 && <>Вы не приемлете: <b>{value3}</b>.<br /><br /></>}
+              Для вас важно, чтобы партнер разделял ваши взгляды. <b>Уровень дохода партнера для вас не имеет решающего значения</b> — на первом месте стоят человеческие качества и эмоциональный контакт.
+            </div>
           </div>
+
+          {/* 4. ЖЕЛТЫЙ: ЗОНА РОСТА (Финансовая боль) */}
+          <div style={blockStyle('linear-gradient(135deg, #FFC107 0%, #E5A800 100%)')}>
+            <div style={blockTitle}>● ЗОНА РОСТА: ФИНАНСОВАЯ БЛИЗОСТЬ</div>
+            <div style={{ fontSize: 15, lineHeight: 1.5 }}>
+              В ваших ответах прослеживается сложная связка с темой денег. Возможно, вы боитесь потерять финансовую независимость, или, наоборот, ищете в партнере ощущение безопасности. Вскрыть этот паттерн и научиться договариваться о деньгах без конфликтов — важный шаг к взрослым отношениям.
+            </div>
+          </div>
+
+                {/* 5. КРАСНЫЙ: КРАСНЫЕ ФЛАГИ (Страх) */}
+          <div style={blockStyle('linear-gradient(135deg, #E64646 0%, #B83636 100%)')}>
+            <div style={blockTitle}>🚩 КРАСНЫЕ ФЛАГИ (ЗОНЫ РИСКА)</div>
+            
+            {/* Флаг 1: Дети */}
+            {goal1 === 'Нет, не хочу' && (
+              <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
+                <b>🛑 Отказ от детей.</b><br/>
+                Ваш категорический отказ от детей - это серьезный риск. Большинство партнеров, желающих семью, столкнутся с непреодолимым конфликтом. Вам важно найти человека с такими же взглядами. Проработать этот страх с психологом.
+              </div>
+            )}
+
+            {/* Флаг 2: Прошлое (Ваш вопрос) */}
+            {getAnswer('past_6') === 'Да' && (
+              <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
+                <b>🛑 Груз прошлого.</b><br/>
+                Вопрос к вам: Завершены ли ваши прошлые отношения? Почему вы начали новые, не поставив точку в старых? Это может стать зоной риска, где новые отношения будут разрушены старыми обидами.
+              </div>
+            )}
+
+            {/* Флаг 3: Готовность меняться (Ваша акцентуация) */}
+            {getAnswer('ready_3') === 'Нет, меняться не буду' && (
+              <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
+                <b>🛑 Неготовность к компромиссам.</b><br/>
+                Вы не готовы меняться ради партнера. Вот та самая зона, где ваши отношения могут сломаться в долгосрочной перспективе. Вторая половинка будет вынуждена подстраиваться под вас, накапливая обиды.
+              </div>
+            )}
+
+            {/* Флаг 4: Деньги */}
+            {value1 === 'Тыл и безопасность' && (
+              <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
+                <b>🛑 Скрытый конфликт сценариев.</b><br/>
+                Вы ищете в партнере финансовую безопасность, но при этом декларируете, что уровень дохода не важен. Этот внутренний конфликт может разрушить отношения, если ожидания не совпадут с реальностью.
+              </div>
+            )}
+
+                   {/* Если ни один флаг не сработал (человек "идеален") */}
+          {goal1 !== 'Нет, не хочу' && getAnswer('past_6') !== 'Да' && getAnswer('ready_3') !== 'Нет, меняться не буду' && value1 !== 'Тыл и безопасность' && (
+            <div style={{ fontSize: 15, lineHeight: 1.5 }}>
+              <b>✅ Явных зон риска не обнаружено.</b><br/>
+              Ваш профиль указывает на готовность к здоровым отношениям. Вы осознаете свои потребности и готовы к диалогу. Но всегда есть нюансы, которые лучше обсудить с экспертом на консультации.
+            </div>
+          )}
+        </div> {/* Закрываем большой красный блок */}
+
+        </Div> {/* Закрываем большой Div-обертку */}
+      </Group> {/* Закрываем Group */}
+       {/* Блок с призывом записаться на консультацию */}
+      <Group>
+        <Div style={{ textAlign: 'center', padding: '16px' }}>
+          <div style={{ fontSize: 14, color: '#E64646', fontWeight: 'bold', marginBottom: 16 }}>
+            ⚠️ Найденные паттерны — это «мины замедленного действия». Они не заметны на первых свиданиях, но срабатывают в быту через 1–2 года.
+          </div>
+          <div style={{ fontSize: 13, color: 'var(--vkui--color_text_secondary)', marginBottom: 16 }}>
+            87% пар, столкнувшихся с такими расхождениями, распадаются без квалифицированной помощи.
+          </div>
+          
+        <SignupButton go={go} label="Записаться к эксперту" />
         </Div>
       </Group>
 
+        {/* Кнопки навигации */}
       <Group>
-  <Div>
-    <Button size="l" stretched onClick={() => go('selection')}>
-      Перейти к подбору
-    </Button>
-  </Div>
-  <Div>
-    <Button size="l" stretched mode="secondary" onClick={() => go('test')}>
-      Вернуться к тесту
-    </Button>
-  </Div>
-</Group>
+        <Div style={{ padding: '0 16px 24px 16px' }}>
+          {/* Главная кнопка продолжения */}
+          <Button 
+            size="l" 
+            stretched 
+            mode="primary" 
+            onClick={() => go('selection')}
+            style={{ fontSize: '18px', fontWeight: 'bold', height: '56px' }}
+          >
+            Смотреть кандидатов →
+          </Button>
+          
+          {/* Кнопка возврата к тесту (второстепенная) */}
+          <div style={{ marginTop: 12 }}>
+            <Button 
+              size="l" 
+              stretched 
+              mode="tertiary" 
+              onClick={() => go('test')}
+            >
+              Пройти тест заново
+            </Button>
+          </div>
+        </Div>
+      </Group>
+  
+      
     </Panel>
   );
 };

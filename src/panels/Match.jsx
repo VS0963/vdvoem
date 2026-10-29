@@ -201,25 +201,44 @@ export const Match = ({ id, go, candidate }) => {
   }, []);
 
   // Функция оплаты
-  const handlePay = async () => {
+     const handlePay = async () => {
     setLoading(true);
     try {
-      const order = await bridge.send('VKWebAppShowSubscriptionBox', {
-        type: 'subscription',
-        item: 'monthly_access',
-        title: 'Доступ к контактам на месяц',
-        price: 990,
-        currency: 'RUB',
-        duration: 30
-      });
+      // 1. Получаем информацию о платформе
+      const platform = await bridge.send('VKWebAppGetClientVersion');
+      
+      // 2. Если это iOS, используем VKWebAppOpenPayForm (разовый платеж)
+      if (platform.platform === 'ios') {
+        // ВАЖНО: для iOS нужен свой ID товара, например 'monthly_access_ios'
+        const order = await bridge.send('VKWebAppOpenPayForm', {
+          app_id: 54797281, // ID вашего приложения
+          action: 'pay-to-app',
+          params: {
+            item: 'monthly_access_ios' // ID товара для iOS
+          }
+        }); // <--- ВОТ ЭТА СКОБКА БЫЛА ПРОПУЩЕНА
 
-      if (order.success) {
-        const endDate = Date.now() + 30 * 24 * 60 * 60 * 1000;
-        localStorage.setItem('subscription_end', endDate.toString());
-        setHasPaid(true);
+        if (order.success) {
+          const endDate = Date.now() + 30 * 24 * 60 * 60 * 1000;
+          localStorage.setItem('subscription_end', endDate.toString());
+          setHasPaid(true);
+        }
+      } else {
+        // 3. Для Android и Web используем подписку
+        const order = await bridge.send('VKWebAppShowSubscriptionBox', {
+          action: 'create',
+          item: 'monthly_access'
+        });
+
+        if (order.success) {
+          const endDate = Date.now() + 30 * 24 * 60 * 60 * 1000;
+          localStorage.setItem('subscription_end', endDate.toString());
+          setHasPaid(true);
+        }
       }
     } catch (e) {
       console.error('Ошибка оплаты:', e);
+      alert('Ошибка при открытии оплаты: ' + (e.message || 'Неизвестная ошибка'));
     } finally {
       setLoading(false);
     }
@@ -353,7 +372,7 @@ export const Match = ({ id, go, candidate }) => {
                 onClick={handlePay}
                 loading={loading}
               >
-                Показать контакты (990 ₽/мес)
+                Показать контакты (5000 ₽/мес)
               </Button>
             </>
           ) : (
@@ -385,9 +404,6 @@ export const Match = ({ id, go, candidate }) => {
           >
             Вернуться к подбору
           </Button>
-          <div style={{ marginTop: 12 }}>
-            <SignupButton go={go} label="Обсудить совместимость с коучем" />
-          </div>
         </Div>
       </Group>
     </Panel>

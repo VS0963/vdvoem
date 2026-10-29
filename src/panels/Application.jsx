@@ -1,4 +1,6 @@
-import { useState } from 'react';
+// src/panels/Application.jsx
+
+import React, { useState } from 'react';
 import {
   Panel,
   PanelHeader,
@@ -7,32 +9,28 @@ import {
   Div,
   FormItem,
   Input,
-  Checkbox,
   Button,
   Text,
   Spacing,
 } from '@vkontakte/vkui';
-import { openDocument, sendApplication } from '../utils/vkBridge';
+import { sendApplication } from '../utils/vkBridge';
 
 export const Application = ({ id, go }) => {
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [email, setEmail] = useState('');
-  const [consentOffer, setConsentOffer] = useState(false);
-  const [consentPD, setConsentPD] = useState(false);
-  const [consentSpecial, setConsentSpecial] = useState(false);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
-  const allChecked = consentOffer && consentPD && consentSpecial;
-  const formFilled = name.trim() && contact.trim() && email.trim();
-  const canSubmit = allChecked && formFilled && !sending;
+  // Форма заполнена, если есть имя и контакт
+  const formFilled = name.trim() && contact.trim();
+  const canSubmit = formFilled && !sending;
 
   const handleSubmit = async () => {
     setSending(true);
-    const result = await sendApplication({ name, contact, email });
+    const result = await sendApplication(name, contact, email);
     setSending(false);
-    if (result.ok) {
+    if (result.success) {
       setDone(true);
     } else {
       alert('Не удалось отправить заявку: ' + (result.error || 'попробуйте позже'));
@@ -42,18 +40,17 @@ export const Application = ({ id, go }) => {
   if (done) {
     return (
       <Panel id={id}>
-        <PanelHeader before={<PanelHeaderBack onClick={() => go('match')} />}>
-          Заявка отправлена
-        </PanelHeader>
+        <PanelHeader>Запись на сессию</PanelHeader>
         <Group>
-          <Div>
-            <Text weight="1" style={{ fontSize: 18, marginBottom: 12 }}>
-              ✅ Спасибо! Заявка принята.
+          <Div style={{ textAlign: 'center', padding: '40px 20px' }}>
+            <Text weight="1" style={{ fontSize: 22, marginBottom: 12 }}>
+              ✅ Заявка отправлена!
             </Text>
-            <Text>Я свяжусь с вами в течение 24 часов по указанному контакту.</Text>
-            <Spacing size={20} />
-            <Button size="l" stretched onClick={() => go('match')}>
-              Вернуться в приложение
+            <Text style={{ color: '#666', marginBottom: 24 }}>
+              Мы свяжемся с вами в ближайшее время, чтобы согласовать время сессии.
+            </Text>
+            <Button size="l" stretched mode="primary" onClick={() => go('match')}>
+              Вернуться к совместимости
             </Button>
           </Div>
         </Group>
@@ -67,57 +64,61 @@ export const Application = ({ id, go }) => {
         Запись на сессию
       </PanelHeader>
 
-      <Group header={<Text weight="1">Оставьте заявку</Text>}>
-        <FormItem top="Ваше имя">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Как к вам обращаться" />
-        </FormItem>
-        <FormItem top="Телефон или мессенджер для связи">
-          <Input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="+7 ... или @username" />
-        </FormItem>
-        <FormItem top="Email (для чека)">
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-        </FormItem>
-      </Group>
-
-      <Group header={<Text weight="1">Согласия</Text>}>
+      <Group>
         <Div>
-          <Checkbox checked={consentOffer} onChange={(e) => setConsentOffer(e.target.checked)}>
-            Я принимаю условия{' '}
-            <span onClick={(e) => { e.preventDefault(); openDocument('offer'); }}
-              style={{ color: '#4986cc', cursor: 'pointer', textDecoration: 'underline' }}>
-              Публичной оферты
-            </span>
-          </Checkbox>
-          <Spacing size={12} />
-          <Checkbox checked={consentPD} onChange={(e) => setConsentPD(e.target.checked)}>
-            Я даю{' '}
-            <span onClick={(e) => { e.preventDefault(); openDocument('pd'); }}
-              style={{ color: '#4986cc', cursor: 'pointer', textDecoration: 'underline' }}>
-              согласие на обработку персональных данных
-            </span>
-          </Checkbox>
-          <Spacing size={12} />
-          <Checkbox checked={consentSpecial} onChange={(e) => setConsentSpecial(e.target.checked)}>
-            Я даю{' '}
-            <span onClick={(e) => { e.preventDefault(); openDocument('special'); }}
-              style={{ color: '#4986cc', cursor: 'pointer', textDecoration: 'underline' }}>
-              отдельное согласие на обработку специальных категорий ПД
-            </span>{' '}
-            (сведения о здоровье, эмоциональном состоянии, личных отношениях)
-          </Checkbox>
+          <Text weight="1" style={{ fontSize: 18, marginBottom: 8 }}>
+            Оставьте заявку
+          </Text>
+          <Text style={{ color: '#666' }}>
+            Мы свяжемся с вами, чтобы согласовать время сессии с психологом.
+          </Text>
         </Div>
       </Group>
 
       <Group>
+        <FormItem top="Ваше имя">
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Как к вам обращаться"
+          />
+        </FormItem>
+
+        <FormItem top="Телефон или мессенджер для связи">
+          <Input
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+            placeholder="+7 ... или @username"
+          />
+        </FormItem>
+
+        <FormItem top="Email (для чека)">
+          <Input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            type="email"
+          />
+        </FormItem>
+      </Group>
+
+      <Group>
         <Div>
-          <Button size="l" stretched disabled={!canSubmit} loading={sending} onClick={handleSubmit}>
-            {sending ? 'Отправка...' : 'Записаться на сессию'}
+          <Button
+            size="l"
+            stretched
+            mode="primary"
+            disabled={!canSubmit}
+            onClick={handleSubmit}
+            loading={sending}
+          >
+            Записаться на сессию
           </Button>
-          {!canSubmit && (
+          {!formFilled && (
             <>
               <Spacing size={8} />
               <Text style={{ color: '#888', fontSize: 13, textAlign: 'center' }}>
-                Заполните все поля и подтвердите три согласия
+                Заполните имя и контакт для связи
               </Text>
             </>
           )}

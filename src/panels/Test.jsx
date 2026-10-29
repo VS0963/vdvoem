@@ -234,7 +234,7 @@ export const Test = ({ id, go, setAnswers }) => {
   const currentAnswer = answers[currentQuestion.id];
   const hasAnswer = currentAnswer !== undefined;
 
-  return (
+   return (
     <Panel id={id}>
       <PanelHeader>Психологический тест</PanelHeader>
 
@@ -246,7 +246,24 @@ export const Test = ({ id, go, setAnswers }) => {
         </Div>
       </Group>
 
-      <Group header={<Header>{currentQuestion.question}</Header>}>
+      {/* Текст вопроса - используем Text с принудительным переносом */}
+      <Group>
+        <Div>
+          <Text 
+            weight="1" 
+            style={{ 
+              fontSize: 20, 
+              marginBottom: 16, 
+              whiteSpace: 'normal', 
+              wordBreak: 'break-word' 
+            }}
+          >
+            {currentQuestion.question}
+          </Text>
+        </Div>
+      </Group>
+
+      <Group>
         <Div>
           {currentQuestion.scale ? (
             <div>
@@ -264,21 +281,39 @@ export const Test = ({ id, go, setAnswers }) => {
               />
             </div>
           ) : (
-            currentQuestion.options.map((option, index) => {
-              const isSelected = currentAnswer?.answer === option;
-              return (
-                <Div key={index}>
-                  <Button
-                    size="l"
-                    stretched
-                    mode={isSelected ? 'primary' : 'secondary'}
+            /* Варианты ответов - используем кастомные div вместо Button */
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {currentQuestion.options.map((option, index) => {
+                const isSelected = currentAnswer?.answer === option;
+                return (
+                  <div
+                    key={index}
                     onClick={() => handleOptionClick(option, index)}
+                    style={{
+                      backgroundColor: isSelected 
+                        ? 'var(--vkui--color_background_accent)' 
+                        : 'var(--vkui--color_background_secondary)',
+                      color: isSelected 
+                        ? 'var(--vkui--color_text_contrast)' 
+                        : 'var(--vkui--color_text_primary)',
+                      padding: '14px 16px',
+                      borderRadius: '12px', // Стандартное скругление VKUI
+                      fontSize: '16px',
+                      fontWeight: 500,
+                      textAlign: 'center', // Текст по центру
+                      cursor: 'pointer',
+                      whiteSpace: 'normal', // Разрешаем перенос
+                      wordBreak: 'break-word', // Разбиваем длинные слова
+                      lineHeight: '1.4',
+                      transition: 'background-color 0.2s ease',
+                      border: isSelected ? 'none' : '1px solid var(--vkui--color_separator_primary)'
+                    }}
                   >
                     {option}
-                  </Button>
-                </Div>
-              );
-            })
+                  </div>
+                );
+              })}
+            </div>
           )}
         </Div>
       </Group>
