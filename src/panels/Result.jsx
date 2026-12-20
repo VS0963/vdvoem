@@ -1,7 +1,29 @@
-import { Panel, PanelHeader, Group, Div, Text, Button, Header } from '@vkontakte/vkui';
-
+import { Panel, PanelHeader, Group, Div, Text, Button } from '@vkontakte/vkui';
 import { SignupButton } from '../components/SignupButton';
-export const Result = ({ id, go, answers }) => {
+import bridge from '@vkontakte/vk-bridge';
+
+// Выносим стили кнопок в константу (создаются один раз)
+const buttonStyles = {
+  primary: { fontSize: '18px', fontWeight: 'bold', height: '56px' },
+  tertiary: { fontSize: '14px', fontWeight: '500', height: '48px' },
+};
+
+export const Result = ({ id, go, answers, setAnswers }) => {
+  const handlePayment = async () => {
+    try {
+      const result = await bridge.send('VKWebAppShowOrderBox', {
+        type: 'item',
+        item: 'consultation_60min',
+      });
+      if (result.success) {
+        alert('Оплата прошла успешно! Я свяжусь с вами для назначения времени.');
+      }
+    } catch (error) {
+      console.error('Ошибка при оплате:', error);
+      alert('Оплата не прошла или была отменена.');
+    }
+  };
+
   const getAnswer = (questionId) => {
     const answer = answers[questionId];
     return answer ? answer.answer : null;
@@ -78,6 +100,7 @@ export const Result = ({ id, go, answers }) => {
   const value4 = getScaleValue('value_4');
   const value5 = getScaleValue('value_5');
 
+  // Стили для цветных блоков (можно тоже вынести, но пока оставим для читаемости)
   const blockStyle = (color) => ({
     background: color,
     borderRadius: 12,
@@ -107,7 +130,7 @@ export const Result = ({ id, go, answers }) => {
         </Div>
       </Group>
 
-         <Group>
+      <Group>
         <Div style={{ padding: '16px 0' }}>
           {/* 1. ЗЕЛЕНЫЙ: ОПОРА */}
           <div style={blockStyle('linear-gradient(135deg, #4BB34B 0%, #3A8A3A 100%)')}>
@@ -118,7 +141,7 @@ export const Result = ({ id, go, answers }) => {
             </div>
           </div>
 
-          {/* 2. СИНИЙ: ФОКУС (Связка с зеленым) */}
+          {/* 2. СИНИЙ: ФОКУС */}
           <div style={blockStyle('linear-gradient(135deg, #2688EB 0%, #1C6BB8 100%)')}>
             <div style={blockTitle}>● ВАШ ФОКУС СЕЙЧАС</div>
             <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>{familyReadiness} готовность</div>
@@ -138,7 +161,7 @@ export const Result = ({ id, go, answers }) => {
             </div>
           </div>
 
-          {/* 4. ЖЕЛТЫЙ: ЗОНА РОСТА (Финансовая боль) */}
+          {/* 4. ЖЕЛТЫЙ: ЗОНА РОСТА */}
           <div style={blockStyle('linear-gradient(135deg, #FFC107 0%, #E5A800 100%)')}>
             <div style={blockTitle}>● ЗОНА РОСТА: ФИНАНСОВАЯ БЛИЗОСТЬ</div>
             <div style={{ fontSize: 15, lineHeight: 1.5 }}>
@@ -146,30 +169,30 @@ export const Result = ({ id, go, answers }) => {
             </div>
           </div>
 
-                {/* 5. КРАСНЫЙ: КРАСНЫЕ ФЛАГИ (Страх) */}
+          {/* 5. КРАСНЫЙ: КРАСНЫЕ ФЛАГИ */}
           <div style={blockStyle('linear-gradient(135deg, #E64646 0%, #B83636 100%)')}>
             <div style={blockTitle}>🚩 КРАСНЫЕ ФЛАГИ (ЗОНЫ РИСКА)</div>
-            
+
             {/* Флаг 1: Дети */}
             {goal1 === 'Нет, не хочу' && (
               <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
-                <b>🛑 Отказ от детей.</b><br/>
+                <b>🛑 Отказ от детей.</b><br />
                 Ваш категорический отказ от детей - это серьезный риск. Большинство партнеров, желающих семью, столкнутся с непреодолимым конфликтом. Вам важно найти человека с такими же взглядами. Проработать этот страх с психологом.
               </div>
             )}
 
-            {/* Флаг 2: Прошлое (Ваш вопрос) */}
+            {/* Флаг 2: Прошлое */}
             {getAnswer('past_6') === 'Да' && (
               <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
-                <b>🛑 Груз прошлого.</b><br/>
+                <b>🛑 Груз прошлого.</b><br />
                 Вопрос к вам: Завершены ли ваши прошлые отношения? Почему вы начали новые, не поставив точку в старых? Это может стать зоной риска, где новые отношения будут разрушены старыми обидами.
               </div>
             )}
 
-            {/* Флаг 3: Готовность меняться (Ваша акцентуация) */}
+            {/* Флаг 3: Готовность меняться */}
             {getAnswer('ready_3') === 'Нет, меняться не буду' && (
               <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
-                <b>🛑 Неготовность к компромиссам.</b><br/>
+                <b>🛑 Неготовность к компромиссам.</b><br />
                 Вы не готовы меняться ради партнера. Вот та самая зона, где ваши отношения могут сломаться в долгосрочной перспективе. Вторая половинка будет вынуждена подстраиваться под вас, накапливая обиды.
               </div>
             )}
@@ -177,23 +200,23 @@ export const Result = ({ id, go, answers }) => {
             {/* Флаг 4: Деньги */}
             {value1 === 'Тыл и безопасность' && (
               <div style={{ fontSize: 15, lineHeight: 1.5, marginBottom: 12 }}>
-                <b>🛑 Скрытый конфликт сценариев.</b><br/>
+                <b>🛑 Скрытый конфликт сценариев.</b><br />
                 Вы ищете в партнере финансовую безопасность, но при этом декларируете, что уровень дохода не важен. Этот внутренний конфликт может разрушить отношения, если ожидания не совпадут с реальностью.
               </div>
             )}
 
-                   {/* Если ни один флаг не сработал (человек "идеален") */}
-          {goal1 !== 'Нет, не хочу' && getAnswer('past_6') !== 'Да' && getAnswer('ready_3') !== 'Нет, меняться не буду' && value1 !== 'Тыл и безопасность' && (
-            <div style={{ fontSize: 15, lineHeight: 1.5 }}>
-              <b>✅ Явных зон риска не обнаружено.</b><br/>
-              Ваш профиль указывает на готовность к здоровым отношениям. Вы осознаете свои потребности и готовы к диалогу. Но всегда есть нюансы, которые лучше обсудить с экспертом на консультации.
-            </div>
-          )}
-        </div> {/* Закрываем большой красный блок */}
+            {/* Если ни один флаг не сработал */}
+            {goal1 !== 'Нет, не хочу' && getAnswer('past_6') !== 'Да' && getAnswer('ready_3') !== 'Нет, меняться не буду' && value1 !== 'Тыл и безопасность' && (
+              <div style={{ fontSize: 15, lineHeight: 1.5 }}>
+                <b>✅ Явных зон риска не обнаружено.</b><br />
+                Ваш профиль указывает на готовность к здоровым отношениям. Вы осознаете свои потребности и готовы к диалогу. Но всегда есть нюансы, которые лучше обсудить с экспертом на консультации.
+              </div>
+            )}
+          </div>
+        </Div>
+      </Group>
 
-        </Div> {/* Закрываем большой Div-обертку */}
-      </Group> {/* Закрываем Group */}
-       {/* Блок с призывом записаться на консультацию */}
+      {/* Блок с призывом записаться на консультацию */}
       <Group>
         <Div style={{ textAlign: 'center', padding: '16px' }}>
           <div style={{ fontSize: 14, color: '#E64646', fontWeight: 'bold', marginBottom: 16 }}>
@@ -202,40 +225,37 @@ export const Result = ({ id, go, answers }) => {
           <div style={{ fontSize: 13, color: 'var(--vkui--color_text_secondary)', marginBottom: 16 }}>
             87% пар, столкнувшихся с такими расхождениями, распадаются без квалифицированной помощи.
           </div>
-          
-        <SignupButton go={go} label="Записаться к эксперту" />
+          <SignupButton go={go} label="Записаться к эксперту" />
         </Div>
       </Group>
 
-        {/* Кнопки навигации */}
+     {/* Кнопки навигации */}
       <Group>
         <Div style={{ padding: '0 16px 24px 16px' }}>
           {/* Главная кнопка продолжения */}
-          <Button 
-            size="l" 
-            stretched 
-            mode="primary" 
+          <Button
+            size="l"
+            stretched
+            mode="primary"
             onClick={() => go('selection')}
-            style={{ fontSize: '18px', fontWeight: 'bold', height: '56px' }}
+            style={buttonStyles.primary}
           >
             Смотреть кандидатов →
           </Button>
-          
-          {/* Кнопка возврата к тесту (второстепенная) */}
-          <div style={{ marginTop: 12 }}>
-            <Button 
-              size="l" 
-              stretched 
-              mode="tertiary" 
-              onClick={() => go('test')}
-            >
-              Пройти тест заново
-            </Button>
-          </div>
+
+         <Button 
+  size="l" 
+  stretched 
+  mode="tertiary" 
+  onClick={() => {
+    localStorage.clear(); // Очищаем старые ответы
+    go('test'); // Переходим на экран теста (проверьте, как он называется в App.jsx)
+  }}
+>
+  Пройти тест заново
+</Button>
         </Div>
       </Group>
-  
-      
     </Panel>
   );
 };

@@ -1,37 +1,23 @@
-// src/utils/vkBridge.js
-
 import bridge from '@vkontakte/vk-bridge';
 
-export const openDocument = async (url) => {
+export const sendApplication = async (payload) => {
   try {
-    // Автоматически подставляем текущий адрес приложения
-    const fullUrl = `${window.location.origin}${url}`;
-    
-    await bridge.send('VKWebAppOpenLink', {
-      link: fullUrl
+    const response = await fetch('https://vdvoem-api-vasal2025.msk1.amvera.tech/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
     });
-  } catch (e) {
-    // Если не сработало — открываем в браузере
-    window.open(`${window.location.origin}${url}`, '_blank');
-  }
-};
 
-export const sendApplication = async (name, contact, email) => {
-  try {
-    const user = await bridge.send('VKWebAppGetUserInfo');
+    if (!response.ok) {
+      throw new Error(`Network response was not ok: \${response.status}`);
+    }
 
-    const application = {
-      vk_id: user.id,
-      name: name,
-      contact: contact,
-      email: email,
-      timestamp: Date.now()
-    };
-
-    console.log('Заявка отправлена:', application);
-    return { success: true };
-  } catch (e) {
-    console.error('Ошибка отправки заявки:', e);
-    return { success: false, error: e };
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Ошибка в sendApplication:', error);
+    throw error;
   }
 };

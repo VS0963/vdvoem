@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import {
   Panel, PanelHeader, Group, Div, Text, Checkbox, Button, Spacing, Link, FormItem, Input
 } from '@vkontakte/vkui';
-import { openDocument, sendApplication } from '../utils/vkBridge';
+import bridge from '@vkontakte/vk-bridge';
+import { sendApplication } from '../utils/vkBridge';
 
 export const Consent = ({ id, go }) => {
   const [offer, setOffer] = useState(false);
@@ -34,16 +35,54 @@ export const Consent = ({ id, go }) => {
   const isEmailValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email.trim());
 
   const canContinue = allChecked && isNameValid && isContactValid && isEmailValid;
-
   const handleContinue = async () => {
     if (!canContinue) {
-      // Если нажали на кнопку, показываем все ошибки
       setTouched({ name: true, contact: true, email: true });
       return;
     }
 
-    await sendApplication(name, contact, email);
-    go('test');
+    try {
+      // Пытаемся получить юзера, но если не получается - не падаем
+      let userId = 'unknown';
+      try {
+        const user = await bridge.send('VKWebAppGetUserInfo');
+        if (user && user.id) {
+          userId = user.id;
+        }
+      } catch (vkError) {
+        console.warn("Не удалось получить данные VK пользователя:", vkError);
+        // Продолжаем без ID, чтобы не ломать сценарий
+      }
+
+      const consentPayload = {
+  vk_user_id: userId,
+  vkUserId: typeof userId === 'number' ? userId : (Number(new URLSearchParams(window.location.search).get('vk_user_id')) || null),
+  name: name.trim(),
+  contact: contact.trim(),
+  email: email.trim(),
+  consents: {
+    offer: offer,
+    personal_data: pd,
+    special_categories: special,
+    informed_consent: informed,
+  },
+  timestamp: new Date().toISOString(),
+  consent_version: "v1.0"
+};
+
+
+      console.log('Данные для отправки:', consentPayload);
+
+      // Отправляем
+      await sendApplication(consentPayload);
+
+      // Переходим
+      go('test');
+
+    } catch (error) {
+      console.error('Детальная ошибка при сохранении согласия:', error);
+      alert('Произошла ошибка. Попробуйте еще раз.');
+    }
   };
 
   return (
@@ -162,7 +201,7 @@ export const Consent = ({ id, go }) => {
         </FormItem>
 
         <FormItem 
-          top="Email (для чека)" 
+          top="Ваша почта (для связи)"
           status={touched.email && !isEmailValid ? "error" : "default"}
           bottom={touched.email && !isEmailValid ? "Введите корректный email (только латиница)" : null}
         >
@@ -173,7 +212,7 @@ export const Consent = ({ id, go }) => {
               setTouched(prev => ({ ...prev, email: true }));
             }} 
             onBlur={() => setTouched(prev => ({ ...prev, email: true }))}
-            placeholder="you@example.com" 
+            placeholder="Введите ваш email" 
             type="email"
           />
         </FormItem>
@@ -188,7 +227,7 @@ export const Consent = ({ id, go }) => {
             <>
               <Spacing size={8} />
               <Text style={{ color: 'var(--vkui--color_text_secondary)', fontSize: 13, textAlign: 'center' }}>
-                Заполните все поля корректно и подтвердите согласия
+                Ваши данные защищены и не передаются третьим лицам
               </Text>
             </>
           )}

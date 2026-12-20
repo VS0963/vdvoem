@@ -1,56 +1,34 @@
-import { Panel, PanelHeader, Group, Div, Button, Text } from '@vkontakte/vkui';
+import React from 'react';
+import { Panel, PanelHeader, Group, Div, Text, Button } from '@vkontakte/vkui';
+import { useRouteNavigator } from '@vkontakte/vk-mini-apps-router';
 
-export const Welcome = ({ id, go }) => {
+const Welcome = ({ id }) => {
+  const routeNavigator = useRouteNavigator();
+  const go = (panel) => routeNavigator.push(`/${panel}`);
+
   return (
     <Panel id={id}>
-      <PanelHeader>Вдвоём</PanelHeader>
-
+      <PanelHeader>Вдвоём — искусство быть вместе</PanelHeader>
       <Group>
-        <Div>
-          <Text weight="1" style={{ fontSize: 24, textAlign: 'center' }}>
-            Вдвоём
+        <Div style={{ textAlign: 'center', padding: '32px 16px' }}>
+          <Text size="large" weight="1">Здравствуй.</Text>
+          <Text size="large" weight="2" style={{ marginBottom: 8 }}>
+            Меня зовут Вадим Свиридов — я психолог с тридцатилетним опытом и сертифицированный коуч ICF.
           </Text>
-          <Text style={{ textAlign: 'center', marginTop: 8 }}>
-            Искусство быть вместе
+          <Text size="compact">
+            Мы создали это приложение, чтобы было проще понять себя и найти того, с кем по-настоящему легко. 
+            Хочешь пройти небольшой тест и посмотреть, кто тебе подходит?
           </Text>
-        </Div>
-      </Group>
-
-      <Group>
-        <Div>
-          <Text>Здравствуйте.</Text>
-        </Div>
-        <Div>
-          <Text>
-            Меня зовут Вадим Свиридов. Я психолог с 30-летним опытом.
-            Это пространство для тех, кто ищет не просто партнёра,
-            а спутника жизни.
-          </Text>
-        </Div>
-        <Div>
-          <Text>
-            Всё начинается с самопознания. 
-            Есть путь: от знакомства с собой - до построения семьи.
-            Пройдите тест (20–30 минут), ответьте честно - и алгоритм подберёт людей, с которыми у вас действительно есть общие ценности.
-          </Text>
-        </Div>
-        <Div>
-          <Text>
-            Ваши ответы строго конфиденциальны. Готовы начать?
-          </Text>
-        </Div>
-
-        <Div>
-          <Button
-            size="l"
-            stretched
-            mode="primary"
-            onClick={() => go('consent')}
-          >
-            Начать знакомство с собой
-          </Button>
+          <Div style={{ marginTop: 24 }}>
+            <Button size="l" stretched mode="primary" onClick={() => go('consent')}>
+              Пройти тест
+            </Button>
+          </Div>
         </Div>
       </Group>
     </Panel>
   );
 };
+
+export { Welcome };
+

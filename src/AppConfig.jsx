@@ -1,9 +1,10 @@
- import { ConfigProvider, AdaptivityProvider, AppRoot } from '@vkontakte/vkui';
+import React from 'react';
+// Если на этих двух импортах будет ошибка сборки — удали их и теги-обёртки (см. ниже)
+import { ConfigProvider, AdaptivityProvider, AppRoot } from '@vkontakte/vkui';
 import { RouterProvider } from '@vkontakte/vk-mini-apps-router';
-import '@vkontakte/vkui/dist/vkui.css';
-
 import { router } from './routes';
 import { App } from './App';
+
 
 export const AppConfig = () => {
   return (

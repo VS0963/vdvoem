@@ -200,13 +200,14 @@ export const Match = ({ id, go, candidate }) => {
     }
   }, []);
 
-  // Функция оплаты
-     const handlePay = async () => {
+   // Функция оплаты
+  const handlePay = async () => {
+    console.log('DEBUG: клик по Купить, начинаем оплату');
     setLoading(true);
     try {
       // 1. Получаем информацию о платформе
       const platform = await bridge.send('VKWebAppGetClientVersion');
-      
+
       // 2. Если это iOS, используем VKWebAppOpenPayForm (разовый платеж)
       if (platform.platform === 'ios') {
         // ВАЖНО: для iOS нужен свой ID товара, например 'monthly_access_ios'
@@ -216,7 +217,7 @@ export const Match = ({ id, go, candidate }) => {
           params: {
             item: 'monthly_access_ios' // ID товара для iOS
           }
-        }); // <--- ВОТ ЭТА СКОБКА БЫЛА ПРОПУЩЕНА
+        });
 
         if (order.success) {
           const endDate = Date.now() + 30 * 24 * 60 * 60 * 1000;
@@ -243,6 +244,7 @@ export const Match = ({ id, go, candidate }) => {
       setLoading(false);
     }
   };
+
 
   // Открытие профиля ВК
   const openVKProfile = async () => {
@@ -396,14 +398,17 @@ export const Match = ({ id, go, candidate }) => {
       {/* Кнопки навигации */}
       <Group>
         <Div>
-          <Button
-            size="l"
-            stretched
-            mode="secondary"
-            onClick={() => go('selection')}
-          >
-            Вернуться к подбору
-          </Button>
+                  <Button
+          stretched
+          mode="secondary"
+          onClick={() => {
+            console.log('DEBUG: клик по Вернуться, цель /selection');
+            go('selection');
+          }}
+        >
+          Вернуться к подбору
+        </Button>
+
         </Div>
       </Group>
     </Panel>
