@@ -374,7 +374,7 @@ export const Match = ({ id, go, candidate }) => {
                 onClick={handlePay}
                 loading={loading}
               >
-                Показать контакты (5000 ₽/мес)
+                Показать контакты (10₽/мес)
               </Button>
             </>
           ) : (
