@@ -168,20 +168,49 @@ export const Selection = ({ id, go }) => {
           </Div>
         )}
 
-        {candidates !== null && candidates.map(c => (
-          <Div key={c.id} style={{
-            padding: '12px 16px',
-            borderBottom: '1px solid var(--vkui--color_separator)',
-            cursor: 'pointer'
-          }} onClick={() => openCandidate(c)}>
-            <Text style={{ fontSize: 17, fontWeight: 600 }}>
-              {c.name || 'Без имени'}
-            </Text>
-            <div style={{ fontSize: 13, color: 'var(--vkui--color_text_secondary)', marginTop: 4 }}>
-              🔒 Контакты скрыты — нажмите, чтобы открыть
-            </div>
-          </Div>
-        ))}
+        {candidates !== null && candidates.map((c) => (
+  <Div
+    key={c.id}
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      padding: '12px 16px',
+      borderBottom: '1px solid var(--vkui--color_separator)',
+      cursor: 'pointer',
+    }}
+    onClick={() => openCandidate(c)}
+  >
+    <div
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: '50%',
+        background: 'linear-gradient(135deg, #4986CC 0%, #2688EB 100%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: '#fff',
+        fontSize: 18,
+        fontWeight: 600,
+        flexShrink: 0,
+      }}
+    >
+      {(c.name || '?').charAt(0)}
+    </div>
+
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontSize: 16, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {c.name || 'Без имени'}
+      </div>
+      <div style={{ fontSize: 13, color: 'var(--vkui--color_text_secondary)', marginTop: 2 }}>
+        {c.city || 'Город не указан'}
+      </div>
+    </div>
+
+    <div style={{ fontSize: 20, color: 'var(--vkui--color_text_secondary)' }}>›</div>
+  </Div>
+))}
 
         {error && candidates !== null && candidates.length > 0 && (
           <Div><Text style={{ color: '#E64646', fontSize: 13 }}>{error}</Text></Div>
