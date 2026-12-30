@@ -132,53 +132,87 @@ export const Selection = ({ id, go }) => {
 
 
         {/* ПОСЛЕ ОПЛАТЫ: 1 кандидат в неделю */}
-       {/* ПОСЛЕ ОПЛАТЫ: 4 в списке, контакты по 1 в неделю */}
-{data?.mode === 'paid' && (
+       {/* ПОСЛЕ ОПЛАТЫ: 4 в списке, контакты по 1 в неделю */} 
+       {data?.mode === 'paid' && (
   <>
-    <Div>
-      <Text style={{ fontSize: 13, color: 'var(--vkui--color_text_secondary)' }}>
-        Кандидат {data.weekIndex} из {data.weeksTotal} · неделя подписки
-      </Text>
+    <Div style={{ paddingTop: 12 }}>
+      <div style={{
+        background: 'linear-gradient(135deg, #c9a227 0%, #f5ecd8 60%, #c9a227 100%)',
+        borderRadius: 14,
+        padding: '10px 14px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        boxShadow: CARD_SHADOW
+      }}>
+        <span style={{ fontWeight: 700, fontSize: 14, color: '#4a3a00' }}>
+          ✨ Подписка активна
+        </span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: '#4a3a00' }}>
+          Кандидат {data.weekIndex} из {data.weeksTotal}
+        </span>
+      </div>
     </Div>
 
     {data.candidates.map((c, i) => (
-      <div
-        key={c.id}
-        style={{
-          padding: '12px 16px',
-          borderBottom: '1px solid var(--vkui--color_separator_primary)',
-        }}
-      >
-        <Text style={{ fontWeight: 600, fontSize: 17 }}>{c.name}</Text>
-
-<div style={{ fontSize: 12, marginTop: 2, color: 'var(--vkui--color_text_secondary)' }}>
-  Ориентир, не гарантия. Оценка по ответам теста.
-</div>
-        {c.open ? (
-          <>
-            <div style={{ fontSize: 15, marginTop: 8 }}>
-              📞 Контакт: <b>{c.contact || 'не указан'}</b>
-            </div>
-            <div style={{ fontSize: 15, marginTop: 4 }}>
-              ✉️ Email: <b>{c.email || 'не указан'}</b>
-            </div>
-          </>
-        ) : (
-          <div style={{ fontSize: 13, marginTop: 6, color: 'var(--vkui--color_text_secondary)' }}>
-            🔒 Контакты откроются на {i + 1}-й неделе
+      <Div key={c.id}>
+        <div style={{
+          background: '#ffffff',
+          borderRadius: 16,
+          border: '1px solid rgba(201, 162, 39, 0.18)',
+          boxShadow: CARD_SHADOW,
+          padding: '16px 16px 14px'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontWeight: 700, fontSize: 19 }}>{c.name}</span>
+            <span style={{ background: GOLD, color: '#4a3a00', fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 10, whiteSpace: 'nowrap' }}>
+              НЕДЕЛЯ {i + 1}
+            </span>
           </div>
-        )}
-      </div>
-    ))}
-   <div style={{ fontSize: 12, marginTop: 4, color: 'var(--vkui--color_text_secondary)' }}>
-  Ориентир, не гарантия. Оценка по 12 ключам: ценности, конфликты, эмоции, финансы, досуг, профиль, семья, близость, прошлое, готовность, развитие, творчество.
-</div>
-    {data.daysToNext !== null && (
-      <Div>
-        <Text style={{ fontSize: 13, color: 'var(--vkui--color_text_secondary)' }}>
-          Следующий кандидат откроется через {data.daysToNext} дн.
-        </Text>
+
+          <div style={{
+            marginTop: 10,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            background: 'linear-gradient(135deg, #faf6ee 0%, #f5ecd8 100%)',
+            borderRadius: 12,
+            padding: '8px 12px'
+          }}>
+            <span style={{ fontWeight: 700, fontSize: 18, color: '#8a7a5a' }}>
+              {c.matchPercent != null ? c.matchPercent + '%' : '—'}
+            </span>
+            <span style={{ fontSize: 12, color: '#8a7a5a' }}>
+              совместимость · оценка по 12 ключам
+            </span>
+          </div>
+
+          {c.open ? (
+            <>
+              <div style={{ fontSize: 15, marginTop: 10 }}>
+                📞 Контакт: <b>{c.contact || 'не указан'}</b>
+              </div>
+              <div style={{ fontSize: 15, marginTop: 6 }}>
+                📧 Email: <b>{c.email || 'не указан'}</b>
+              </div>
+            </>
+          ) : (
+            <div style={{ fontSize: 13, marginTop: 8, color: 'var(--vkui--color_text_secondary)' }}>
+              🔒 Контакты откроются на {i + 1}-й неделе
+            </div>
+          )}
+        </div>
       </Div>
+    ))}
+
+    <div style={{ fontSize: 12, color: 'var(--vkui--color_text_secondary)', padding: '0 20px', marginTop: 2 }}>
+      Ориентир, не гарантия. Оценка по 12 ключам: ценности, конфликты, эмоции, финансы, досуг, профиль, семья, близость, прошлое, готовность, развитие, творчество.
+    </div>
+
+    {data.daysToNext !== null && (
+      <div style={{ fontSize: 13, fontWeight: 600, color: '#8a7a5a', margin: '8px 20px 12px' }}>
+        ⏳ Следующий кандидат откроется через {data.daysToNext} дн.
+      </div>
     )}
   </>
 )}
